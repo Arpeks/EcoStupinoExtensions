@@ -2,15 +2,18 @@
 // Сборка расширения для Chrome и Firefox:
 //   dist/chrome/, dist/firefox/ и артефакты в dist/:
 //   ecostupino-news-chrome-vX.Y.Z.zip,
+//   ecostupino-news-chrome-vX.Y.Z.crx (подпись локальным приватным ключом;
+//     без ключа — только zip с предупреждением),
 //   ecostupino-news-firefox-vX.Y.Z.xpi
 // Версия берётся из package.json (единый источник).
-// Артефакты не подписываются: ни CRX3, ни AMO-подписи в репозитории нет.
 // Поле "key" в манифест не добавляется — Chrome Web Store отвергает его при загрузке.
 
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import crx3 from 'crx3';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'src');
@@ -20,6 +23,9 @@ const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
 const version = pkg.version;
 
 const GECKO_ID = 'ecostupino-news@arpeks.su';
+// Приватный ключ для подписи CRX3 (вне репозитория; в CI без ключа подпись пропускается).
+const KEY_PATH = process.env.CRX_KEY_PATH ||
+  path.join(os.homedir(), 'Keys', 'ecostupino-news-extension', 'private.pem');
 
 function copyDir(from, to) {
   fs.mkdirSync(to, { recursive: true });
@@ -85,6 +91,15 @@ function zipDirectory(dir, zipPath) {
   execSync(`cd "${dir}" && zip -r -X "${zipPath}" .`, { stdio: 'inherit' });
 }
 
+async function signCrx(chromeDir, crxPath) {
+  if (!fs.existsSync(KEY_PATH)) {
+    console.warn(`ВНИМАНИЕ: ключ ${KEY_PATH} не найден — CRX не подписан, только zip.`);
+    return false;
+  }
+  await crx3([chromeDir], { keyPath: KEY_PATH, crxPath });
+  return true;
+}
+
 fs.mkdirSync(DIST, { recursive: true });
 
 const chromeDir = assemble('chrome');
@@ -98,5 +113,9 @@ console.log('Артефакт:', path.basename(chromeZip));
 const firefoxxpi = path.join(DIST, `ecostupino-news-firefox-v${version}.xpi`);
 zipDirectory(firefoxDir, firefoxxpi);
 console.log('Артефакт:', path.basename(firefoxxpi));
+
+const crxPath = path.join(DIST, `ecostupino-news-chrome-v${version}.crx`);
+const signed = await signCrx(chromeDir, crxPath);
+if (signed) console.log('Артефакт:', path.basename(crxPath));
 
 console.log('Готово. Версия:', version);

@@ -49,12 +49,15 @@ python scripts/make-icons.py
 node scripts/build.mjs
 # Результат: dist/chrome/, dist/firefox/ и артефакты в dist/:
 #   ecostupino-news-chrome-vX.Y.Z.zip
+#   ecostupino-news-chrome-vX.Y.Z.crx  (если есть ключ)
 #   ecostupino-news-firefox-vX.Y.Z.xpi
 ```
 
-Сборка не подписывает артефакты: ни CRX, ни AMO-подписи в репозитории нет.
-Поле `key` в манифест не добавляется: Chrome Web Store отвергает его при
-загрузке, а ID расширения в магазине назначает сам магазин.
+CRX подписывается локально приватным ключом из `~/Keys` (или `CRX_KEY_PATH`);
+без ключа собирается только zip с предупреждением. AMO-подписи нет — магазин
+подписывает сборку при публикации. Поле `key` в манифест не добавляется:
+Chrome Web Store отвергает его при загрузке, а ID в магазине назначает
+сам магазин.
 
 ## Релиз
 
