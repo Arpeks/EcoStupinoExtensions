@@ -14,6 +14,17 @@ const dateFormat = new Intl.DateTimeFormat('ru-RU', {
 });
 const timeFormat = new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit' });
 
+const DESC_LIMIT = 160;
+
+function shortDescription(item) {
+  const raw = (item.text || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!raw) return '';
+  if (raw.length <= DESC_LIMIT) return raw;
+  const cut = raw.slice(0, DESC_LIMIT);
+  const lastSpace = cut.lastIndexOf(' ');
+  return (lastSpace > 80 ? cut.slice(0, lastSpace) : cut).trimEnd() + '...';
+}
+
 function imageUrl(item) {
   if (!item.img) return '';
   if (item.img.startsWith('http://') || item.img.startsWith('https://')) return item.img;
@@ -56,6 +67,10 @@ function renderCards(items, fetchedAt) {
     if (!url) placeholder.hidden = false;
 
     card.querySelector('.card__title').textContent = item.title || 'Без заголовка';
+    const desc = card.querySelector('.card__desc');
+    const description = shortDescription(item);
+    desc.textContent = description;
+    desc.hidden = !description;
     const date = Date.parse(item.date);
     card.querySelector('.card__date').textContent = Number.isNaN(date) ? '' : dateFormat.format(date);
     const link = card.querySelector('.card__link');

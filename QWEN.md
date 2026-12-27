@@ -56,8 +56,10 @@ GitHub-репозиторий работает с SHA-256 — локальный
 ## Popup (UI)
 - Ширина ~400px. Шапка: логотип (src/icons/logo.svg), название, кнопка
   «Обновить», время последнего обновления.
-- Карточка: картинка (lazy, плейсхолдер если нет), заголовок, дата в формате
-  ru-RU (Intl.DateTimeFormat), кнопка «Читать полностью» → новая вкладка со статьёй.
+- Карточка: картинка (lazy, плейсхолдер если нет), заголовок, краткое описание
+  (100-200 символов из text, обрезка по словам с «...»), подвал: кнопка
+  «Читать полностью» → новая вкладка со статьёй слева, дата в формате ru-RU
+  (Intl.DateTimeFormat) справа.
 - Сортировка: новые сверху. Состояния: загрузка / пусто / ошибка (показать кэш
   и подпись «данные на HH:MM»). Светлая/тёмная тема через prefers-color-scheme.
 - Vanilla JS + CSS, без фреймворков и тяжёлых сборщиков. Код простой, для новичка.
@@ -120,6 +122,8 @@ package.json, .gitignore (node_modules, dist, .venv, *.pem).
   ecostupino-news-chrome-vX.Y.Z.zip, ecostupino-news-chrome-vX.Y.Z.crx (при
   наличии ключа), ecostupino-news-firefox-vX.Y.Z.xpi
 - Версия единая: package.json = манифесты = тег vX.Y.Z (тег с «v», версия без).
+  Patch-версия инкрементируется на 1 в каждом коммите, синхронно в package.json
+  и src/manifest.base.json (правило пользователя от 27.12.2026).
 - .github/workflows/release.yml: триггер push тега v*.*.*; ubuntu-latest;
   node 22; проверка «версия тега == версии манифеста» (иначе fail); сборка;
   GitHub Release через softprops/action-gh-release@v2 с zip + crx + xpi;
