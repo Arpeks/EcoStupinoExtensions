@@ -23,24 +23,21 @@
 
 Скачайте артефакт релиза (GitHub → Releases):
 
-- **Chrome:** `ecostupino-news-chrome-vX.Y.Z.crx` или `.zip`.
-  - `.zip` — распакуйте, откройте `chrome://extensions`, включите «Режим
-    разработчика», «Загрузить распакованное расширение» → папка.
-  - `.crx` — на Linux обычно устанавливается перетаскиванием в
-    `chrome://extensions` в режиме разработчика. Установка мимо Chrome Web
-    Store ограничена политиками браузера/ОС; для гарантированного развёртывания
-    используйте политики `ExtensionSettings` / `ExtensionInstallSources`
-    или Chromium.
-- **Firefox:** `ecostupino-news-firefox-vX.Y.Z.xpi`.
-  - Неподписанный `.xpi` ставится временно через `about:debugging`
-    («Этот(add-on) → Загрузить временный add-on») или в Firefox Developer Edition.
+- **Chrome:** `ecostupino-news-chrome-vX.Y.Z.zip` — распакуйте, откройте
+  `chrome://extensions`, включите «Режим разработчика», «Загрузить распакованное
+  расширение» → папка с `manifest.json`.
+- **Firefox:** `ecostupino-news-firefox-vX.Y.Z.xpi` — временная установка через
+  `about:debugging` или постоянная в Developer Edition.
+
+Подробная инструкция по выкладке в Chrome/Firefox (включая Web Store и AMO) —
+[DEPLOY.md](DEPLOY.md).
 
 ## Сборка из исходников
 
 Требования: Node.js (22+) и Python 3 с virtualenv.
 
 ```bash
-# 1. Зависимости (crx3, web-ext)
+# 1. Зависимости (web-ext — для линтеров)
 npm install
 
 # 2. Python-окружение для генерации иконок
@@ -51,27 +48,16 @@ pip install cairosvg
 # 3. Иконки PNG из logo.svg
 python scripts/make-icons.py
 
-# 4. Ключ подписи CRX (создаётся ОДИН РАЗ, если ещё нет)
-node scripts/keygen.mjs
-# Ключ хранится вне репозитория:
-#   /home/arpeks/Keys/ecostupino-news-extension/private.pem
-# Публичный ключ (base64) прописывается в поле "key" манифеста — это фиксирует ID расширения.
-
-# 5. Сборка
+# 4. Сборка
 node scripts/build.mjs
 # Результат: dist/chrome/, dist/firefox/ и артефакты в dist/:
 #   ecostupino-news-chrome-vX.Y.Z.zip
-#   ecostupino-news-chrome-vX.Y.Z.crx  (если есть ключ)
 #   ecostupino-news-firefox-vX.Y.Z.xpi
 ```
 
-Путь к приватному ключу можно переопределить переменной окружения
-`CRX_KEY_PATH`. Без ключа сборка не падает — просто собирается zip/xpi
-и выводится предупреждение.
-
-**Важно:** ключ не перегенерировать — смена ключа меняет ID расширения и
-ломает обновления у установленных пользователей. Приватный ключ никогда
-не попадает в репозиторий (см. `.gitignore`: `*.pem`).
+Сборка не подписывает артефакты: ни CRX, ни AMO-подписи в репозитории нет.
+ID расширения фиксирует публичный ключ в поле `key` манифеста (файл
+`src/key.base64.txt`, лежит в репозитории) — приватный ключ репозиторию не нужен.
 
 ## Релиз
 
@@ -80,18 +66,10 @@ node scripts/build.mjs
 1. Обновите версию в `package.json` (и в манифестах, если она задаётся отдельно).
 2. `git tag vX.Y.Z && git push origin vX.Y.Z`
 3. GitHub Actions (`.github/workflows/release.yml`) по тегу `v*.*.*`:
-   проверяет совпадение версии тега с манифестом, собирает обе сборки,
-   подписывает CRX (если в секретах репозитория есть `CRX_PRIVATE_KEY` —
-   base64 от PEM) и создаёт GitHub Release с zip + crx + xpi.
-4. Опциональная подпись для Firefox (`web-ext sign`, unlisted) выполняется
-   только если заданы секреты `AMO_JWT_ISSUER` и `AMO_JWT_SECRET`.
+   проверяет совпадение версии тега с манифестом, собирает обе сборки и создаёт
+   GitHub Release с zip + xpi.
 
-Секреты для CI (Settings → Secrets and variables → Actions):
-
-| Секрет | Назначение |
-|---|---|
-| `CRX_PRIVATE_KEY` | base64 от приватного PEM-ключа — подпись CRX3 |
-| `AMO_JWT_ISSUER`, `AMO_JWT_SECRET` | подпись .xpi для Firefox (addons.mozilla.org) |
+Подписанные артефакты не собираются; способы дистрибуции — в [DEPLOY.md](DEPLOY.md).
 
 ## Структура
 
@@ -101,9 +79,11 @@ src/background.js        — service worker: alarms, кэш, условные GE
 src/popup/               — popup (vanilla JS + CSS)
 src/lib/                 — webextension-polyfill (вендорный)
 src/icons/               — logo.svg + PNG 16/32/48/128
-scripts/build.mjs        — сборка dist/chrome, dist/firefox, zip/xpi/crx
+src/key.base64.txt       — публичный ключ для поля "key" манифеста (ID расширения)
+scripts/build.mjs        — сборка dist/chrome, dist/firefox, zip/xpi
 scripts/make-icons.py    — SVG → PNG (cairosvg)
-scripts/keygen.mjs       — генерация RSA-ключа и ID расширения
+scripts/keygen.mjs       — генерация RSA-ключа и ID расширения (создан один раз;
+                           приватный ключ хранится вне репозитория)
 ```
 
 ## Лицензия
