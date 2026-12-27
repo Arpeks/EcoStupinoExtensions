@@ -143,6 +143,9 @@ package.json, .gitignore (node_modules, dist, .venv, *.pem).
 - node scripts/build.mjs собирается без ошибок для обоих браузеров;
 - повторный запуск keygen.mjs не меняет ключ и ID; crx собирается и
   переиспользует тот же ключ; приватного ключа нет в репозитории и логах;
-- npx web-ext lint --source-dir dist/firefox (и dist/chrome) — без ошибок;
+- npx web-ext lint --source-dir dist/firefox — без ошибок;
+  для Chrome-сборки: npx addons-linter dist/chrome --enable-background-service-worker —
+  без ошибок (web-ext для dist/chrome не годится: его правило требует MV2-ключ
+  background.scripts, который Chrome MV3 отвергает);
 - popup показывает кэш, ошибку и пустое состояние;
 - README описывает установку (zip/crx/xpi), сборку, ключи и релиз по тегу.
