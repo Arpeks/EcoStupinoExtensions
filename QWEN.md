@@ -101,22 +101,23 @@ GitHub-репозиторий работает с SHA-256 — локальный
   папки. ID Firefox фиксируется через gecko.id
   (ecostupino-news@arpeks.su).
 - В .gitignore добавить *.pem на всякий случай.
-- Дистрибуция — DEPLOY.md: распакованная папка в Chrome, временная/постоянная
-  установка или AMO в Firefox. Страница конфиденциальности — docs/privacy.html
-  (публикуется через GitHub Pages).
+- Дистрибуция — локальная папка store/ (вне git): распакованная папка в Chrome,
+  временная/постоянная установка или AMO в Firefox. Страница
+  конфиденциальности — docs/privacy.html (публикуется через GitHub Pages).
 
 ## Структура
 src/manifest.base.json, src/background.js, src/popup/{popup.html,popup.js,popup.css},
 src/lib/, src/icons/ (logo.svg + PNG),
 scripts/build.mjs, scripts/make-icons.py,
-scripts/keygen.mjs, .github/workflows/release.yml, README.md (русский), DEPLOY.md,
+scripts/keygen.mjs, .github/workflows/release.yml, README.md (русский),
 docs/privacy.html (страница конфиденциальности), LICENSE,
-package.json, .gitignore (node_modules, dist, .venv, *.pem).
+package.json, .gitignore (node_modules, dist, .venv, *.pem, store/).
 
 ## Сборка и релизы
 - `node scripts/build.mjs` → dist/chrome/, dist/firefox/ и артефакты в dist/:
   ecostupino-news-chrome-vX.Y.Z.zip, ecostupino-news-firefox-vX.Y.Z.xpi.
-  Артефакты не подписываются (ни CRX, ни AMO); дистрибуция — DEPLOY.md.
+  Артефакты не подписываются (ни CRX, ни AMO); дистрибуция и установка —
+  локальная папка store/ (вне git).
 - Версия единая: package.json = манифесты = тег vX.Y.Z (тег с «v», версия без).
   Patch-версия увеличивается только при изменении кода расширения (src/):
   коммиты CI, скриптов и документов версию не поднимают; инкремент синхронно
@@ -148,5 +149,6 @@ package.json, .gitignore (node_modules, dist, .venv, *.pem).
   без ошибок (web-ext для dist/chrome не годится: его правило требует MV2-ключ
   background.scripts, который Chrome MV3 отвергает);
 - popup показывает кэш, ошибку и пустое состояние;
-- README и DEPLOY.md описывают установку (zip/xpi), сборку, ключи, релиз по
-  тегу и GitHub Pages для страницы конфиденциальности.
+- README описывает установку (zip/xpi), сборку, ключи и релиз по тегу;
+  материалы магазинов (листинг, разрешения, privacy, Pages, установка) —
+  в локальной папке store/ (вне git).
