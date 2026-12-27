@@ -94,11 +94,12 @@ GitHub-репозиторий работает с SHA-256 — локальный
   AMO_JWT_SECRET не нужны.
 - Приватный ключ хранится ВНЕ репозитория:
   /home/arpeks/Keys/ecostupino-news-extension/private.pem (RSA-2048,
-  создан один раз scripts/keygen.mjs, chmod 600). Не перегенерировать:
-  смена ключа = смена ID, ломает обновления у установленных пользователей.
-- Публичный ключ (base64) закоммичен в репозиторий как src/key.base64.txt;
-  build.mjs прописывает его в поле "key" манифеста — фиксирует ID расширения
-  (p597m0917kkp97675o3269306o0n2740) на любой машине.
+  создан один раз scripts/keygen.mjs, chmod 600); в сборке не используется.
+- Поле "key" в манифест НЕ добавляется: Chrome Web Store отвергает его при
+  загрузке zip («недопустимое поле в файле манифеста: key»); ID в магазине
+  назначает сам магазин, ID распакованной Chrome-сборки выводится из пути
+  папки. ID Firefox фиксируется через gecko.id
+  (ecostupino-news@arpeks.su).
 - В .gitignore добавить *.pem на всякий случай.
 - Дистрибуция — DEPLOY.md: распакованная папка в Chrome, временная/постоянная
   установка или AMO в Firefox. Страница конфиденциальности — docs/privacy.html
@@ -106,7 +107,7 @@ GitHub-репозиторий работает с SHA-256 — локальный
 
 ## Структура
 src/manifest.base.json, src/background.js, src/popup/{popup.html,popup.js,popup.css},
-src/lib/, src/icons/ (logo.svg + PNG), src/key.base64.txt (публичный ключ для key-манифеста),
+src/lib/, src/icons/ (logo.svg + PNG),
 scripts/build.mjs, scripts/make-icons.py,
 scripts/keygen.mjs, .github/workflows/release.yml, README.md (русский), DEPLOY.md,
 docs/privacy.html (страница конфиденциальности), LICENSE,
