@@ -56,8 +56,8 @@ node scripts/build.mjs
 ```
 
 Сборка не подписывает артефакты: ни CRX, ни AMO-подписи в репозитории нет.
-ID расширения фиксирует публичный ключ в поле `key` манифеста (файл
-`src/key.base64.txt`, лежит в репозитории) — приватный ключ репозиторию не нужен.
+Поле `key` в манифест не добавляется: Chrome Web Store отвергает его при
+загрузке, а ID расширения в магазине назначает сам магазин.
 
 ## Релиз
 
@@ -79,7 +79,6 @@ src/background.js        — service worker: alarms, кэш, условные GE
 src/popup/               — popup (vanilla JS + CSS)
 src/lib/                 — webextension-polyfill (вендорный)
 src/icons/               — logo.svg + PNG 16/32/48/128
-src/key.base64.txt       — публичный ключ для поля "key" манифеста (ID расширения)
 scripts/build.mjs        — сборка dist/chrome, dist/firefox, zip/xpi
 scripts/make-icons.py    — SVG → PNG (cairosvg)
 scripts/keygen.mjs       — генерация RSA-ключа и ID расширения (создан один раз;

@@ -5,6 +5,7 @@
 //   ecostupino-news-firefox-vX.Y.Z.xpi
 // Версия берётся из package.json (единый источник).
 // Артефакты не подписываются: ни CRX3, ни AMO-подписи в репозитории нет.
+// Поле "key" в манифест не добавляется — Chrome Web Store отвергает его при загрузке.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,8 +20,6 @@ const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
 const version = pkg.version;
 
 const GECKO_ID = 'ecostupino-news@arpeks.su';
-// Публичный ключ для поля "key" манифеста — фиксирует ID расширения.
-const PUBLIC_KEY_FILE = path.join(SRC, 'key.base64.txt');
 
 function copyDir(from, to) {
   fs.mkdirSync(to, { recursive: true });
@@ -35,21 +34,9 @@ function copyDir(from, to) {
   }
 }
 
-function readPublicKey() {
-  if (fs.existsSync(PUBLIC_KEY_FILE)) {
-    return fs.readFileSync(PUBLIC_KEY_FILE, 'utf8').trim();
-  }
-  return null;
-}
-
 function buildManifest(browser) {
   const manifest = JSON.parse(fs.readFileSync(path.join(SRC, 'manifest.base.json'), 'utf8'));
   manifest.version = version;
-
-  const publicKey = readPublicKey();
-  if (publicKey) {
-    manifest.key = publicKey;
-  }
 
   if (browser === 'chrome') {
     // Chrome MV3不认识 background.scripts (это MV2-ключ, Chrome ругается),
