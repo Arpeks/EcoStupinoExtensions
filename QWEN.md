@@ -122,8 +122,9 @@ package.json, .gitignore (node_modules, dist, .venv, *.pem).
   ecostupino-news-chrome-vX.Y.Z.zip, ecostupino-news-chrome-vX.Y.Z.crx (при
   наличии ключа), ecostupino-news-firefox-vX.Y.Z.xpi
 - Версия единая: package.json = манифесты = тег vX.Y.Z (тег с «v», версия без).
-  Patch-версия инкрементируется на 1 в каждом коммите, синхронно в package.json
-  и src/manifest.base.json (правило пользователя от 27.12.2026).
+  Patch-версия увеличивается только при изменении кода расширения (src/):
+  коммиты CI, скриптов и документов версию не поднимают; инкремент синхронно
+  в package.json и src/manifest.base.json (правило пользователя от 27.12.2026).
 - .github/workflows/release.yml: триггер push тега v*.*.*; ubuntu-latest;
   node 22; проверка «версия тега == версии манифеста» (иначе fail); сборка;
   GitHub Release через softprops/action-gh-release@v2 с zip + crx + xpi;
