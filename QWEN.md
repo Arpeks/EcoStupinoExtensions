@@ -126,8 +126,10 @@ package.json, .gitignore (node_modules, dist, .venv, *.pem).
   коммиты CI, скриптов и документов версию не поднимают; инкремент синхронно
   в package.json и src/manifest.base.json (правило пользователя от 27.12.2026).
 - .github/workflows/release.yml: триггер push тега v*.*.*; ubuntu-latest;
-  node 22; проверка «версия тега == версии манифеста» (иначе fail); сборка;
-  GitHub Release через softprops/action-gh-release@v2 с zip + crx + xpi;
+  node 22; checkout@v6 (SHA-256-репозитории: init как sha1 ломает fetch),
+  setup-node@v7 и action-gh-release@v3 — runtime node24; проверка «версия тега ==
+  версии манифеста» (иначе fail); сборка; GitHub Release через
+  softprops/action-gh-release@v3 с zip + crx + xpi;
   permissions: contents: write; generate_release_notes: true.
 - CRX в CI: приватный ключ — в секрете репозитория CRX_PRIVATE_KEY
   (base64 от PEM). Workflow: если секрет непустой — декодировать во временный
