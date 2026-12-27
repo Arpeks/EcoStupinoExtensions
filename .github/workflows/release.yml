@@ -23,7 +23,7 @@ jobs:
           # fetch-depth 0 — чтобы не тянуть коммит по голому SHA-refspec.
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -81,7 +81,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: ${{ steps.assets.outputs.files }}
           generate_release_notes: true
