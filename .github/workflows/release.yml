@@ -1,0 +1,85 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      AMO_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+      AMO_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Проверка версии (тег == манифест == package.json)
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          MANIFEST_VERSION=$(node -p "require('./src/manifest.base.json').version")
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          if [ "$TAG_VERSION" != "$MANIFEST_VERSION" ] || [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
+            echo "Ошибка: тег v$TAG_VERSION, манифест $MANIFEST_VERSION, package.json $PKG_VERSION"
+            exit 1
+          fi
+          echo "Версия совпадает: $TAG_VERSION"
+
+      - name: Установка зависимостей
+        run: npm ci
+
+      - name: Ключ CRX из секрета (если задан)
+        env:
+          CRX_PRIVATE_KEY: ${{ secrets.CRX_PRIVATE_KEY }}
+        run: |
+          if [ -n "$CRX_PRIVATE_KEY" ]; then
+            (umask 077 && echo "$CRX_PRIVATE_KEY" | base64 -d > "$RUNNER_TEMP/crx-key.pem")
+            echo "CRX_KEY_PATH=$RUNNER_TEMP/crx-key.pem" >> "$GITHUB_ENV"
+            echo "Ключ декодирован во временный файл."
+          else
+            echo "Секрет CRX_PRIVATE_KEY не задан — CRX пропущен."
+          fi
+
+      - name: Сборка (zip + xpi + crx при наличии ключа)
+        run: node scripts/build.mjs
+
+      - name: Подпись Firefox-сборки (AMO, если заданы секреты)
+        if: env.AMO_ISSUER != '' && env.AMO_SECRET != ''
+        run: |
+          npx web-ext sign \
+            --channel unlisted \
+            --source-dir dist/firefox \
+            --api-key "$AMO_ISSUER" \
+            --api-secret "$AMO_SECRET" \
+            --artifacts-dir dist/amo
+          SIGNED=$(find dist/amo -name '*.xpi' -print -quit)
+          cp "$SIGNED" "dist/ecostupino-news-firefox-v${GITHUB_REF_NAME#v}-signed.xpi"
+          echo "Подписанный .xpi добавлен в релиз."
+
+      - name: Сбор списка артефактов
+        id: assets
+        run: |
+          {
+            echo 'files<<EOF'
+            ls dist/*.zip dist/*.xpi
+            ls dist/*.crx 2>/dev/null || true
+            ls dist/*-signed.xpi 2>/dev/null || true
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
+
+      - name: GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.assets.outputs.files }}
+          generate_release_notes: true
+
+      - name: Удаление временного ключа
+        if: always()
+        run: rm -f "$RUNNER_TEMP/crx-key.pem"
