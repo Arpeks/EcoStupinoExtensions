@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Конфиденциальность — ЭкоСтупино — Новости</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1b1f24;
+    --muted: #57606a;
+    --accent: #2e7d32;
+    --line: #d8dee4;
+    --card: #f6f8fa;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117;
+      --fg: #e6edf3;
+      --muted: #8b949e;
+      --accent: #6fdc8c;
+      --line: #30363d;
+      --card: #161b22;
+    }
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 32px 20px 64px;
+  }
+  h1 { font-size: 1.7em; line-height: 1.25; }
+  h2 { font-size: 1.2em; margin-top: 1.8em; }
+  .updated { color: var(--muted); font-size: 0.9em; }
+  .short {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    padding: 12px 16px;
+  }
+  ul { padding-left: 1.3em; }
+  li { margin: 0.35em 0; }
+  code {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0.1em 0.35em;
+    font-size: 0.9em;
+  }
+  a { color: var(--accent); }
+  footer { margin-top: 3em; color: var(--muted); font-size: 0.85em; border-top: 1px solid var(--line); padding-top: 1em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Политика конфиденциальности</h1>
+  <p class="updated">Расширение «ЭкоСтупино — Новости» для Chrome и Firefox.
+  Обновлено: 27 декабря 2026 г.</p>
+
+  <p class="short"><strong>Коротко:</strong> расширение не собирает, не передаёт
+  и не продаёт персональные данные. Никакой аналитики, рекламы и трекеров.
+  Все данные остаются в вашем браузере.</p>
+
+  <h2>С какими данными работает расширение</h2>
+  <ul>
+    <li>Новости сайта «ЭкоСтупино» — открытый контент: заголовок, краткое
+      описание, дата публикации и ссылка на картинку.</li>
+    <li>Локальный кэш в хранилище браузера (<code>storage.local</code>) на вашем
+      устройстве: список новостей, время последнего обновления, технические
+      метки (ETag для условных запросов, счётчик прочитанного для бейджа).</li>
+    <li>Аккаунты, авторизация и персональные данные пользователей расширению
+      не известны и не запрашиваются.</li>
+  </ul>
+
+  <h2>Сетевые запросы</h2>
+  <p>Расширение обращается только к публичному API сайта «ЭкоСтупино»
+  (<code>https://api.экоступино.рф</code>, punycode-вариант
+  <code>https://api.xn--h1adkccdnij9g.xn--p1ai</code>), чтобы скачать новости
+  и картинки. Запросы:<br>
+  — фоновые — раз в 60 минут, со случайной задержкой 0–10 минут (чтобы
+  обращения пользователей не совпадали по времени);<br>
+  — при открытии popup — только если кэш старше 60 минут;<br>
+  — по кнопке «Обновить» — с ограничением не чаще раза в 5 минут.</p>
+  <p>Используются условные запросы (<code>If-None-Match</code> / ETag): если
+  новости не менялись, сервер отвечает кодом 304 без тела — трафика минимум.
+  При ошибках сервера расширение повторяет попытки с нарастающим интервалом
+  (5 → 15 → 60 минут).</p>
+  <p>Сервер сайта, как любой веб-сервер, видит стандартные заголовки запроса
+  (IP-адрес, User-Agent) — это сторона сайта, а не расширение. Картинки
+  загружаются напрямую с ресурсов «ЭкоСтупино».</p>
+
+  <h2>Хранение данных</h2>
+  <p>Кэш новостей и технические метки хранятся локально в браузере
+  (<code>storage.local</code>) и никуда не отправляются. Данные исчезают при
+  удалении расширения или очистке данных браузера.</p>
+
+  <h2>Третьи стороны</h2>
+  <p>Расширение не использует стороннюю аналитику, рекламные сети, CDN или
+  трекеры. Единственный внешний источник — ресурсы сайта «ЭкоСтупино»
+  (API и картинки).</p>
+
+  <h2>Разрешения</h2>
+  <ul>
+    <li><code>alarms</code> — фоновое обновление новостей по расписанию;</li>
+    <li><code>storage</code> — локальный кэш в браузере;</li>
+    <li><code>host_permissions</code> — только домены API «ЭкоСтупино».</li>
+  </ul>
+  <p>Для Firefox-сборки в манифесте заявлено
+  <code>data_collection_permissions: none</code> — сбор данных не декларируется.</p>
+
+  <h2>Дети</h2>
+  <p>Расширение не собирает данные у кого бы то ни было, включая детей: оно
+  только показывает публичные новости в popup браузера.</p>
+
+  <h2>Изменения политики</h2>
+  <p>Изменения публикуются обновлением этой страницы в репозитории.</p>
+
+  <h2>Контакты</h2>
+  <p>Вопросы и замечания — через
+  <a href="https://github.com/Arpeks/EcoStupinoExtensions/issues">issues
+  репозитория</a>.</p>
+
+  <footer>«ЭкоСтупино — Новости» · репозиторий:
+  <a href="https://github.com/Arpeks/EcoStupinoExtensions">Arpeks/EcoStupinoExtensions</a></footer>
+</main>
+</body>
+</html>
