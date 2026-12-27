@@ -88,18 +88,20 @@ GitHub-репозиторий работает с SHA-256 — локальный
 - PNG используем в icons и action.default_icon обоих манифестов;
   в шапке popup — сам SVG.
 
-## Ключи и ID (подписи убраны)
-- Репозиторий НЕ собирает подписанные артефакты: ни CRX3-подписи (crx3), ни
-  web-ext sign (AMO); секреты CRX_PRIVATE_KEY / AMO_JWT_ISSUER /
-  AMO_JWT_SECRET не нужны.
-- Приватный ключ хранится ВНЕ репозитория:
-  /home/arpeks/Keys/ecostupino-news-extension/private.pem (RSA-2048,
-  создан один раз scripts/keygen.mjs, chmod 600); в сборке не используется.
+## Ключи и ID (локальная CRX-подпись)
+- Локальная сборка подписывает CRX приватным ключом: build.mjs (crx3@^2) даёт
+  dist/ecostupino-news-chrome-vX.Y.Z.crx рядом с zip; путь к ключу — env
+  CRX_KEY_PATH, по умолчанию /home/arpeks/Keys/ecostupino-news-extension/private.pem
+  (RSA-2048, создан один раз scripts/keygen.mjs, chmod 600, ВНЕ репозитория).
+  Ключа нет (например, в CI) — только zip с предупреждением.
+- AMO-подписи нет: секреты AMO_JWT_ISSUER / AMO_JWT_SECRET не нужны, магазин
+  подписывает сборку при публикации.
 - Поле "key" в манифест НЕ добавляется: Chrome Web Store отвергает его при
-  загрузке zip («недопустимое поле в файле манифеста: key»); ID в магазине
-  назначает сам магазин, ID распакованной Chrome-сборки выводится из пути
-  папки. ID Firefox фиксируется через gecko.id
-  (ecostupino-news@arpeks.su).
+  загрузке zip («недопустимое поле в файле манифеста: key»); ID для CRX-
+  установок фиксируется ключом в заголовке CRX3
+  (p597m0917kkp97675o3269306o0n2740), ID распакованной Chrome-сборки выводится
+  из пути папки, ID магазина назначает сам магазин. ID Firefox фиксируется
+  через gecko.id (ecostupino-news@arpeks.su).
 - В .gitignore добавить *.pem на всякий случай.
 - Дистрибуция — локальная папка store/ (вне git): распакованная папка в Chrome,
   временная/постоянная установка или AMO в Firefox. Страница
@@ -115,9 +117,9 @@ package.json, .gitignore (node_modules, dist, .venv, *.pem, store/).
 
 ## Сборка и релизы
 - `node scripts/build.mjs` → dist/chrome/, dist/firefox/ и артефакты в dist/:
-  ecostupino-news-chrome-vX.Y.Z.zip, ecostupino-news-firefox-vX.Y.Z.xpi.
-  Артефакты не подписываются (ни CRX, ни AMO); дистрибуция и установка —
-  локальная папка store/ (вне git).
+  ecostupino-news-chrome-vX.Y.Z.zip, ecostupino-news-chrome-vX.Y.Z.crx (при
+  наличии ключа), ecostupino-news-firefox-vX.Y.Z.xpi. AMO-подписи нет;
+  дистрибуция и установка — локальная папка store/ (вне git).
 - Версия единая: package.json = манифесты = тег vX.Y.Z (тег с «v», версия без).
   Patch-версия увеличивается только при изменении кода расширения (src/):
   коммиты CI, скриптов и документов версию не поднимают; инкремент синхронно
@@ -130,6 +132,9 @@ package.json, .gitignore (node_modules, dist, .venv, *.pem, store/).
   permissions: contents: write; generate_release_notes: true.
 - Подписи в CI нет: секреты CRX_PRIVATE_KEY / AMO_JWT_ISSUER /
   AMO_JWT_SECRET не нужны; релиз — zip + xpi.
+- CRX в CI не подписывается: секрет CRX_PRIVATE_KEY не задан. Если понадобится
+  CRX в GitHub-релизах — пользователь добавляет секрет, и мы возвращаем шаг
+  подписи в release.yml.
 - Firefox: неподписанный .xpi ставится только временно (about:debugging) или в
   Developer Edition. Chrome — распакованная папка или Web Store (подпись делает
   магазин). Всё по дистрибуции — в локальной папке store/ (вне git).
@@ -142,8 +147,9 @@ package.json, .gitignore (node_modules, dist, .venv, *.pem, store/).
 
 ## Проверка готовности
 - node scripts/build.mjs собирается без ошибок для обоих браузеров;
-- повторный запуск keygen.mjs не меняет ключ и ID; сборка даёт только
-  zip + xpi (без crx); приватного ключа нет в репозитории и логах;
+- повторный запуск keygen.mjs не меняет ключ и ID; сборка с ключом даёт
+  zip + xpi + crx, без ключа — zip + xpi; приватного ключа нет в репозитории
+  и логах;
 - npx web-ext lint --source-dir dist/firefox — без ошибок;
   для Chrome-сборки: npx addons-linter dist/chrome --enable-background-service-worker —
   без ошибок (web-ext для dist/chrome не годится: его правило требует MV2-ключ
