@@ -54,12 +54,10 @@ function buildManifest(browser) {
   }
 
   if (browser === 'chrome') {
-    // scripts-фолбэк и browser_specific_settings игнорируются Chrome, но нужны,
-    // чтобы web-ext lint (Firefox-линтер) не ругался на MV3-манифест Chrome.
-    manifest.background = {
-      service_worker: 'background.js',
-      scripts: ['background.js']
-    };
+    // Chrome MV3不认识 background.scripts (это MV2-ключ, Chrome ругается),
+    // поэтому только service_worker. browser_specific_settings Chrome игнорирует —
+    // он нужен лишь чтобы Firefox-линтер не требовал add-on ID.
+    manifest.background = { service_worker: 'background.js' };
     manifest.browser_specific_settings = {
       gecko: {
         id: GECKO_ID,
