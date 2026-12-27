@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>ЭкоСтупино — Новости</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="header">
+    <img class="header__logo" src="../icons/logo.svg" alt="Логотип ЭкоСтупино">
+    <div class="header__titles">
+      <h1 class="header__title">ЭкоСтупино</h1>
+      <p class="header__subtitle" id="updated-at">—</p>
+    </div>
+    <button class="header__refresh" id="refresh-btn" title="Обновить новости">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M13.65 2.35A7.95 7.95 0 0 0 8 0v2a6 6 0 1 1-5.65 8H4.5L1.75 6.5 0 10h2.3A8 8 0 1 0 13.65 2.35z" fill="currentColor"/>
+      </svg>
+      <span>Обновить</span>
+    </button>
+  </header>
+
+  <p class="notice" id="notice" hidden></p>
+
+  <main class="list" id="list" aria-live="polite"></main>
+
+  <template id="card-template">
+    <article class="card">
+      <div class="card__media">
+        <img class="card__image" loading="lazy" alt="">
+        <div class="card__placeholder" aria-hidden="true">🌿</div>
+      </div>
+      <div class="card__body">
+        <h2 class="card__title"></h2>
+        <p class="card__date"></p>
+        <a class="card__link" target="_blank" rel="noopener">Читать полностью</a>
+      </div>
+    </article>
+  </template>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

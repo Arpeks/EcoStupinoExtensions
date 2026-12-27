@@ -136,6 +136,9 @@ browser.runtime.onMessage.addListener((message) => {
   if (message.type === 'refresh') {
     return handleRefresh();
   }
+  if (message.type === 'refresh-auto') {
+    return handleRefreshAuto();
+  }
   if (message.type === 'popup-opened') {
     return handlePopupOpened();
   }
@@ -151,6 +154,11 @@ async function handleGetState() {
     errorCount: state.errorCount,
     stale: isStale && state.fetchedAt > 0
   };
+}
+
+async function handleRefreshAuto() {
+  await fetchNews();
+  return handleGetState();
 }
 
 async function handleRefresh() {
