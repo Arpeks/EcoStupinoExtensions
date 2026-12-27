@@ -16,6 +16,11 @@ jobs:
       AMO_SECRET: ${{ secrets.AMO_JWT_SECRET }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # SHA-256-репозиторий: при fetch-depth 1 checkout тянет коммит по голому
+          # SHA (+<sha>:refs/tags/...) и runner'ы GitHub это не находят;
+          # fetch-depth 0 грузит все refs (ветки+теги) без SHA-refspec.
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
