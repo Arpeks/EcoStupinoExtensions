@@ -15,11 +15,12 @@ jobs:
       AMO_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
       AMO_SECRET: ${{ secrets.AMO_JWT_SECRET }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
-          # SHA-256-репозиторий: при fetch-depth 1 checkout тянет коммит по голому
-          # SHA (+<sha>:refs/tags/...) и runner'ы GitHub это не находят;
-          # fetch-depth 0 грузит все refs (ветки+теги) без SHA-refspec.
+          # SHA-256-репозиторий: checkout до v6.0.3 инициализирует workspace
+          # обычным git init (SHA-1) и fetch падает с "mismatched algorithms:
+          # client sha1; server sha256"; поддержка SHA-256 при init — в v6.0.3.
+          # fetch-depth 0 — чтобы не тянуть коммит по голому SHA-refspec.
           fetch-depth: 0
 
       - uses: actions/setup-node@v4
