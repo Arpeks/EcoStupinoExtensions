@@ -1,6 +1,6 @@
 {
   "name": "ecostupino-news-extension",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Расширение для Chrome и Firefox: новости сайта ЭкоСтупино в popup браузера",
   "private": true,
   "type": "module",
