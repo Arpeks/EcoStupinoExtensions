@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "ЭкоСтупино — Новости",
+  "version": "0.1.0",
+  "description": "Показывает новости сайта ЭкоСтупино в popup браузера",
+  "homepage_url": "https://экоступино.рф/news",
+  "permissions": ["alarms", "storage"],
+  "host_permissions": [
+    "https://api.экоступино.рф/*",
+    "https://api.xn--h1adkccdnij9g.xn--p1ai/*"
+  ],
+  "action": {
+    "default_title": "ЭкоСтупино — Новости",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
+}
