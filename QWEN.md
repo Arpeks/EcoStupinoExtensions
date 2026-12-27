@@ -88,39 +88,34 @@ GitHub-репозиторий работает с SHA-256 — локальный
 - PNG используем в icons и action.default_icon обоих манифестов;
   в шапке popup — сам SVG.
 
-## Подпись CRX и ключи
-- Ключи хранятся ВНЕ репозитория: /home/arpeks/Keys/<имя-проекта>/,
-  для нас: /home/arpeks/Keys/ecostupino-news-extension/private.pem
-- scripts/keygen.mjs (Node crypto, без зависимостей):
-  - если private.pem уже есть — НЕ перезаписывать, просто использовать;
-  - если нет — сгенерировать RSA 2048 ОДИН РАЗ, chmod 600 на файл,
-    рядом сохранить public.pem и key.base64.txt (публичный ключ SPKI DER в base64);
-  - вывести ID расширения: первые 16 байт SHA-256 от DER публичного ключа,
-    hex-цифры 0-f заменить на a-p.
-- Публичный ключ (base64) прописать в поле "key" манифеста — фиксирует ID
-  и в распакованном виде, и в CRX. Публичный ключ коммитить можно, приватный — НЕЛЬЗЯ.
-- Ключ НЕ перегенерировать: смена ключа = смена ID, обновления у
-  установленных пользователей сломаются. Потеря ключа = новый ID навсегда.
-- build.mjs: после сборки dist/chrome подписать CRX3 (npm-пакет crx3,
-  devDependency) → dist/ecostupino-news-chrome-vX.Y.Z.crx.
-  Путь к ключу: env CRX_KEY_PATH, по умолчанию /home/arpeks/Keys/ecostupino-news-extension/private.pem.
-  Ключа нет — не падать, собрать только zip и предупредить.
+## Ключи и ID (подписи убраны)
+- Репозиторий НЕ собирает подписанные артефакты: ни CRX3-подписи (crx3), ни
+  web-ext sign (AMO); секреты CRX_PRIVATE_KEY / AMO_JWT_ISSUER /
+  AMO_JWT_SECRET не нужны.
+- Приватный ключ хранится ВНЕ репозитория:
+  /home/arpeks/Keys/ecostupino-news-extension/private.pem (RSA-2048,
+  создан один раз scripts/keygen.mjs, chmod 600). Не перегенерировать:
+  смена ключа = смена ID, ломает обновления у установленных пользователей.
+- Публичный ключ (base64) закоммичен в репозиторий как src/key.base64.txt;
+  build.mjs прописывает его в поле "key" манифеста — фиксирует ID расширения
+  (p597m0917kkp97675o3269306o0n2740) на любой машине.
 - В .gitignore добавить *.pem на всякий случай.
-- Примечание: установка .crx мимо Web Store ограничена Chrome (зависит от ОС
-  и политик). На Linux обычно ставится перетаскиванием в chrome://extensions
-  в режиме разработчика; для гарантированного развёртывания — политики
-  ExtensionSettings/ExtensionInstallSources или Chromium.
+- Дистрибуция — DEPLOY.md: распакованная папка в Chrome, временная/постоянная
+  установка или AMO в Firefox. Страница конфиденциальности — docs/privacy.html
+  (публикуется через GitHub Pages).
 
 ## Структура
 src/manifest.base.json, src/background.js, src/popup/{popup.html,popup.js,popup.css},
-src/lib/, src/icons/ (logo.svg + PNG), scripts/build.mjs, scripts/make-icons.py,
-scripts/keygen.mjs, .github/workflows/release.yml, README.md (русский), LICENSE,
+src/lib/, src/icons/ (logo.svg + PNG), src/key.base64.txt (публичный ключ для key-манифеста),
+scripts/build.mjs, scripts/make-icons.py,
+scripts/keygen.mjs, .github/workflows/release.yml, README.md (русский), DEPLOY.md,
+docs/privacy.html (страница конфиденциальности), LICENSE,
 package.json, .gitignore (node_modules, dist, .venv, *.pem).
 
 ## Сборка и релизы
-- `node scripts/build.mjs` → dist/chrome/, dist/firefox/ и артефакты:
-  ecostupino-news-chrome-vX.Y.Z.zip, ecostupino-news-chrome-vX.Y.Z.crx (при
-  наличии ключа), ecostupino-news-firefox-vX.Y.Z.xpi
+- `node scripts/build.mjs` → dist/chrome/, dist/firefox/ и артефакты в dist/:
+  ecostupino-news-chrome-vX.Y.Z.zip, ecostupino-news-firefox-vX.Y.Z.xpi.
+  Артефакты не подписываются (ни CRX, ни AMO); дистрибуция — DEPLOY.md.
 - Версия единая: package.json = манифесты = тег vX.Y.Z (тег с «v», версия без).
   Patch-версия увеличивается только при изменении кода расширения (src/):
   коммиты CI, скриптов и документов версию не поднимают; инкремент синхронно
@@ -129,16 +124,13 @@ package.json, .gitignore (node_modules, dist, .venv, *.pem).
   node 22; checkout@v6 (SHA-256-репозитории: init как sha1 ломает fetch),
   setup-node@v7 и action-gh-release@v3 — runtime node24; проверка «версия тега ==
   версии манифеста» (иначе fail); сборка; GitHub Release через
-  softprops/action-gh-release@v3 с zip + crx + xpi;
+  softprops/action-gh-release@v3 с zip + xpi;
   permissions: contents: write; generate_release_notes: true.
-- CRX в CI: приватный ключ — в секрете репозитория CRX_PRIVATE_KEY
-  (base64 от PEM). Workflow: если секрет непустой — декодировать во временный
-  файл ($RUNNER_TEMP, umask 077), передать через CRX_KEY_PATH, после сборки
-  удалить файл (if: always()). Секрета нет — crx пропускаем, релиз без него.
-  Ключ не логировать, в артефакты не класть.
+- Подписи в CI нет: секреты CRX_PRIVATE_KEY / AMO_JWT_ISSUER /
+  AMO_JWT_SECRET не нужны; релиз — zip + xpi.
 - Firefox: неподписанный .xpi ставится только временно (about:debugging) или в
-  Developer Edition. Опциональный шаг подписи: web-ext sign (unlisted) с
-  секретами AMO_JWT_ISSUER / AMO_JWT_SECRET — выполнять только если секреты есть.
+  Developer Edition. Chrome — распакованная папка или Web Store (подпись делает
+  магазин). Всё по дистрибуции — в DEPLOY.md.
 
 ## Git и стиль
 - Коммиты маленькие, по шагам, Conventional Commits: feat:, fix:, ci:, docs:, chore:.
@@ -148,11 +140,12 @@ package.json, .gitignore (node_modules, dist, .venv, *.pem).
 
 ## Проверка готовности
 - node scripts/build.mjs собирается без ошибок для обоих браузеров;
-- повторный запуск keygen.mjs не меняет ключ и ID; crx собирается и
-  переиспользует тот же ключ; приватного ключа нет в репозитории и логах;
+- повторный запуск keygen.mjs не меняет ключ и ID; сборка даёт только
+  zip + xpi (без crx); приватного ключа нет в репозитории и логах;
 - npx web-ext lint --source-dir dist/firefox — без ошибок;
   для Chrome-сборки: npx addons-linter dist/chrome --enable-background-service-worker —
   без ошибок (web-ext для dist/chrome не годится: его правило требует MV2-ключ
   background.scripts, который Chrome MV3 отвергает);
 - popup показывает кэш, ошибку и пустое состояние;
-- README описывает установку (zip/crx/xpi), сборку, ключи и релиз по тегу.
+- README и DEPLOY.md описывают установку (zip/xpi), сборку, ключи, релиз по
+  тегу и GitHub Pages для страницы конфиденциальности.
