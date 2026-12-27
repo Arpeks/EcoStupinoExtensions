@@ -29,9 +29,6 @@
 - **Firefox:** `ecostupino-news-firefox-vX.Y.Z.xpi` — временная установка через
   `about:debugging` или постоянная в Developer Edition.
 
-Подробная инструкция по выкладке в Chrome/Firefox (включая Web Store и AMO) —
-[DEPLOY.md](DEPLOY.md).
-
 ## Сборка из исходников
 
 Требования: Node.js (22+) и Python 3 с virtualenv.
@@ -69,7 +66,7 @@ node scripts/build.mjs
    проверяет совпадение версии тега с манифестом, собирает обе сборки и создаёт
    GitHub Release с zip + xpi.
 
-Подписанные артефакты не собираются; способы дистрибуции — в [DEPLOY.md](DEPLOY.md).
+Подписанные артефакты не собираются.
 
 ## Структура
 
@@ -90,7 +87,7 @@ scripts/keygen.mjs       — генерация RSA-ключа и ID расши�
 Расширение не собирает и не передаёт персональные данные: новости скачиваются
 с публичного API и кэшируются локально в браузере. Полная политика —
 [страница конфиденциальности](https://arpeks.github.io/EcoStupinoExtensions/privacy.html)
-(публикуется через GitHub Pages — инструкция в [DEPLOY.md](DEPLOY.md)).
+(публикуется через GitHub Pages).
 
 ## Лицензия
 
