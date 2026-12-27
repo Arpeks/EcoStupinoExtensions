@@ -132,7 +132,7 @@ package.json, .gitignore (node_modules, dist, .venv, *.pem, store/).
   AMO_JWT_SECRET не нужны; релиз — zip + xpi.
 - Firefox: неподписанный .xpi ставится только временно (about:debugging) или в
   Developer Edition. Chrome — распакованная папка или Web Store (подпись делает
-  магазин). Всё по дистрибуции — в DEPLOY.md.
+  магазин). Всё по дистрибуции — в локальной папке store/ (вне git).
 
 ## Git и стиль
 - Коммиты маленькие, по шагам, Conventional Commits: feat:, fix:, ci:, docs:, chore:.
