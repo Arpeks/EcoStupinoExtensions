@@ -1,4 +1,8 @@
-import './lib/browser-polyfill.min.js';
+// Chrome MV3: service worker — грузим polyfill через importScripts (классический SW).
+// Firefox MV3: polyfill идёт первым в background.scripts, importScripts здесь нет.
+if (typeof importScripts === 'function') {
+  importScripts('./lib/browser-polyfill.min.js');
+}
 
 const API_URL = 'https://api.xn--h1adkccdnij9g.xn--p1ai/news';
 const LIMIT = 20;
@@ -57,6 +61,7 @@ async function fetchNews() {
 
   if (response.status === 304) {
     await browser.storage.local.set({ fetchedAt: Date.now(), errorCount: 0 });
+    scheduleNext(PERIOD_MINUTES);
     return;
   }
 
@@ -93,6 +98,7 @@ async function fetchNews() {
   };
   await browser.storage.local.set(patch);
   await updateBadge({ ...state, ...patch });
+  scheduleNext(PERIOD_MINUTES);
 }
 
 async function handleFailure() {
@@ -147,12 +153,13 @@ browser.runtime.onMessage.addListener((message) => {
 
 async function handleGetState() {
   const state = await getState();
-  const isStale = Date.now() - state.fetchedAt > STALE_MINUTES * 60 * 1000;
+  const isStale = state.fetchedAt === 0 ||
+    Date.now() - state.fetchedAt > STALE_MINUTES * 60 * 1000;
   return {
     items: state.items,
     fetchedAt: state.fetchedAt,
     errorCount: state.errorCount,
-    stale: isStale && state.fetchedAt > 0
+    stale: isStale
   };
 }
 

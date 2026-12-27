@@ -1,4 +1,4 @@
-import '../lib/browser-polyfill.min.js';
+// browser.* предоставляется вендорным webextension-polyfill (подключён в popup.html).
 
 const API_ORIGIN = 'https://api.xn--h1adkccdnij9g.xn--p1ai';
 const SITE_NEWS_URL = 'https://экоступино.рф/news/';

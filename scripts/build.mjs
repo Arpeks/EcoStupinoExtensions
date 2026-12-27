@@ -54,13 +54,30 @@ function buildManifest(browser) {
   }
 
   if (browser === 'chrome') {
-    manifest.background = { service_worker: 'background.js' };
-  } else {
-    manifest.background = { scripts: ['background.js'] };
-    manifest.browser_specific_settings = {
-      gecko: { id: GECKO_ID, strict_min_version: '115.0' }
+    // scripts-фолбэк и browser_specific_settings игнорируются Chrome, но нужны,
+    // чтобы web-ext lint (Firefox-линтер) не ругался на MV3-манифест Chrome.
+    manifest.background = {
+      service_worker: 'background.js',
+      scripts: ['background.js']
     };
-    manifest.data_collection_permissions = { required: ['none'] };
+    manifest.browser_specific_settings = {
+      gecko: {
+        id: GECKO_ID,
+        data_collection_permissions: { required: ['none'] }
+      }
+    };
+  } else {
+    // Классические скрипты грузятся по порядку в одном контексте (Firefox).
+    manifest.background = {
+      scripts: ['lib/browser-polyfill.min.js', 'background.js']
+    };
+    manifest.browser_specific_settings = {
+      gecko: {
+        id: GECKO_ID,
+        strict_min_version: '115.0',
+        data_collection_permissions: { required: ['none'] }
+      }
+    };
   }
   return manifest;
 }
